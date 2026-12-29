@@ -289,9 +289,9 @@ export default function RoadmapPage() {
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
   const [showIncompleteModal, setShowIncompleteModal] = useState<boolean>(false);
 
-  // State Single Range Calendar Popover
+  // State Single Range Calendar Popover (statis agar lolos prerender Next.js 16)
   const [isRangePickerOpen, setIsRangePickerOpen] = useState<boolean>(false);
-  const [viewMonth, setViewMonth] = useState<Date>(() => new Date());
+  const [viewMonth, setViewMonth] = useState<Date>(() => new Date(2026, 0, 1));
   const [draftStart, setDraftStart] = useState<string | null>(null);
   const [draftEnd, setDraftEnd] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
@@ -326,6 +326,7 @@ export default function RoadmapPage() {
 
   // Muat state milestones tersimpan saat halaman dibuka
   useEffect(() => {
+    setViewMonth(new Date());
     try {
       const saved = localStorage.getItem('trackripsi_milestones');
       if (saved) {
