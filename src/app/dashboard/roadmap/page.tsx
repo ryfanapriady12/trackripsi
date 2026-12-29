@@ -83,8 +83,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Pendahuluan',
     status: 'In Progress',
     isMainChapter: true,
-    startDate: getOffsetDate(0),
-    endDate: getOffsetDate(30),
+    startDate: '2026-12-29',
+    endDate: '2027-01-28',
     subTasks: [
       {
         id: 101,
@@ -106,8 +106,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Tinjauan Pustaka',
     status: 'Locked',
     isMainChapter: true,
-    startDate: getOffsetDate(31),
-    endDate: getOffsetDate(60),
+    startDate: '2027-01-29',
+    endDate: '2027-02-27',
     subTasks: [
       {
         id: 201,
@@ -129,8 +129,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Metodologi',
     status: 'Locked',
     isMainChapter: true,
-    startDate: getOffsetDate(61),
-    endDate: getOffsetDate(90),
+    startDate: '2027-02-28',
+    endDate: '2027-03-29',
     subTasks: [
       {
         id: 301,
@@ -152,8 +152,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Seminar Proposal',
     status: 'Locked',
     isMainChapter: false,
-    startDate: getOffsetDate(91),
-    endDate: getOffsetDate(105),
+    startDate: '2027-03-30',
+    endDate: '2027-04-13',
     subTasks: [
       {
         id: 401,
@@ -169,8 +169,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Hasil & Pembahasan',
     status: 'Locked',
     isMainChapter: true,
-    startDate: getOffsetDate(106),
-    endDate: getOffsetDate(136),
+    startDate: '2027-04-14',
+    endDate: '2027-05-14',
     subTasks: [
       {
         id: 501,
@@ -186,8 +186,8 @@ const INITIAL_MILESTONES: Milestone[] = [
     subtitle: 'Kesimpulan & Saran',
     status: 'Locked',
     isMainChapter: true,
-    startDate: getOffsetDate(137),
-    endDate: getOffsetDate(160),
+    startDate: '2027-05-15',
+    endDate: '2027-06-07',
     subTasks: [
       {
         id: 601,
@@ -202,7 +202,7 @@ const INITIAL_MILESTONES: Milestone[] = [
 // Catatan revisi awal kosong (bersih untuk pengguna baru)
 const INITIAL_NOTES: DosenNote[] = [];
 
-function evaluateChapterSchedule(milestone: Milestone) {
+function evaluateChapterSchedule(milestone: Milestone, todayDate: Date | null) {
   if (milestone.status === 'Completed') {
     return {
       label: `${milestone.title} Selesai`,
@@ -212,7 +212,16 @@ function evaluateChapterSchedule(milestone: Milestone) {
     };
   }
 
-  const today = new Date();
+  if (!todayDate) {
+    return {
+      label: 'Memuat jadwal...',
+      detailText: 'Menghitung sisa hari',
+      badgeClass: 'bg-slate-50 text-slate-600 border-slate-200',
+      dotClass: 'bg-slate-400',
+    };
+  }
+
+  const today = new Date(todayDate);
   today.setHours(0, 0, 0, 0);
 
   const start = parseDateLocal(milestone.startDate);
@@ -292,6 +301,7 @@ export default function RoadmapPage() {
   // State Single Range Calendar Popover (statis agar lolos prerender Next.js 16)
   const [isRangePickerOpen, setIsRangePickerOpen] = useState<boolean>(false);
   const [viewMonth, setViewMonth] = useState<Date>(() => new Date(2026, 0, 1));
+  const [todayDate, setTodayDate] = useState<Date | null>(null);
   const [draftStart, setDraftStart] = useState<string | null>(null);
   const [draftEnd, setDraftEnd] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
@@ -326,7 +336,9 @@ export default function RoadmapPage() {
 
   // Muat state milestones tersimpan saat halaman dibuka
   useEffect(() => {
-    setViewMonth(new Date());
+    const now = new Date();
+    setViewMonth(now);
+    setTodayDate(now);
     try {
       const saved = localStorage.getItem('trackripsi_milestones');
       if (saved) {
@@ -500,8 +512,8 @@ export default function RoadmapPage() {
   }, [milestones]);
 
   const activeScheduleStatus = useMemo(
-    () => evaluateChapterSchedule(activeMilestone),
-    [activeMilestone]
+    () => evaluateChapterSchedule(activeMilestone, todayDate),
+    [activeMilestone, todayDate]
   );
 
   // --- HANDLER SUB-TUGAS (CRUD) ---
@@ -1029,7 +1041,7 @@ export default function RoadmapPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {milestones.map((m) => {
             const isSelected = m.id === selectedMilestoneId;
-            const sched = evaluateChapterSchedule(m);
+            const sched = evaluateChapterSchedule(m, todayDate);
             return (
               <button
                 key={m.id}
